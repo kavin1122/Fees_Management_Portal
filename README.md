@@ -159,3 +159,9 @@ Before deploying, create a remote MongoDB Atlas database. The local MongoDB addr
 Render generates `JWT_SECRET`. Do not commit credentials or copy the local `.env` file to Render. The Blueprint uses Razorpay Test Mode and a free web-service plan for initial testing; free services may spin down when idle. Upgrade the plan before production use.
 
 Existing local MongoDB data is not automatically copied to Atlas. Back up and migrate existing student and fee records before switching the deployed application to the new database. Do not run the seed script against a database containing production data.
+
+### Deploy Frontend to Render
+
+The Render Blueprint also defines a static site for `client/`. It builds with `npm ci && npm run build`, publishes `client/dist`, and rewrites client-side routes to `index.html`. The frontend uses `VITE_API_BASE_URL` to call the backend service.
+
+After the static site is created, set the backend's `CLIENT_URL` environment variable to the frontend's `onrender.com` origin, then redeploy the backend so its CORS policy allows the frontend. Keep the frontend origin separate from the backend API URL; `CLIENT_URL` is the frontend origin, and `VITE_API_BASE_URL` is the backend origin.
