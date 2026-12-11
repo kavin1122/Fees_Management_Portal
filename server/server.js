@@ -20,6 +20,7 @@ import reportRoutes from './routes/reportRoutes.js';
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security Headers
 app.use(

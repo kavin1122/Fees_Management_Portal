@@ -144,3 +144,18 @@ To test a transaction, configure Razorpay **Test Mode** credentials and use a te
 | PUT | `/api/notifications/read-all` | Protected | Mark all notifications as read |
 | GET | `/api/reports` | Admin | Query `daily`, `monthly`, `annual`, `department`, `semester`, `pending`, `verified`, and `failed` reports |
 | GET | `/api/reports/export` | Admin | Export report as `xlsx` or `csv` |
+
+## Deploy Backend to Render
+
+The repository includes a Render Blueprint in `render.yaml`. In the Render Dashboard, create a new Blueprint from this GitHub repository and select the `main` branch. Render will build from `server/`, run `npm ci` and `npm start`, and health-check `/api/health`.
+
+Before deploying, create a remote MongoDB Atlas database. The local MongoDB address (`127.0.0.1`) cannot be used by Render. Add the Atlas connection string and the other prompted values in Render's environment settings:
+
+- `MONGODB_URI`: Atlas connection string for the application database.
+- `ADMIN_REGISTRATION_KEY`: a long, unique value; keep it private.
+- `CLIENT_URL`: the deployed frontend origin (multiple origins can be comma-separated).
+- `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`: matching Razorpay Test Mode credentials.
+
+Render generates `JWT_SECRET`. Do not commit credentials or copy the local `.env` file to Render. The Blueprint uses Razorpay Test Mode and a free web-service plan for initial testing; free services may spin down when idle. Upgrade the plan before production use.
+
+Existing local MongoDB data is not automatically copied to Atlas. Back up and migrate existing student and fee records before switching the deployed application to the new database. Do not run the seed script against a database containing production data.
